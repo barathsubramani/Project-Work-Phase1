@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="d-flex align-items-center justify-content-center" style="height: 70vh;">
+    <div class="text-center">
+        <h1 class="display-4 fw-bold">Welcome Back!</h1>
+        <p class="lead text-muted">You are already logged in.</p>
+        <div class="mt-4">
+            {% if current_user.is_admin %}
+                <a href="{{ url_for('admin_dashboard') }}" class="btn btn-primary btn-lg mx-2">Go to Admin Dashboard</a>
+            {% else %}
+                 <a href="{{ url_for('home') }}" class="btn btn-primary btn-lg mx-2">Go to Your Dashboard</a>
+            {% endif %}
+            <a href="{{ url_for('logout') }}" class="btn btn-outline-secondary btn-lg mx-2">Logout</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

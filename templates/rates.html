@@ -1,0 +1,313 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container">
+    <h1 class="h2 fw-bold">Get Shipping Rates</h1>
+    <p class="text-muted mb-4">Compare pre-negotiated rates from our network of carriers.</p>
+
+    <div class="card border-0 shadow-sm mb-5">
+        <div class="card-body p-4">
+            <form method="POST">
+                {{ form.hidden_tag() }}
+                <div class="row g-3">
+                    <h5 class="mb-0">Package Details</h5>
+                    <div class="col-md-6">
+                        {{ form.package_name.label(class="form-label") }}
+                        {{ form.package_name(class="form-control", placeholder="e.g., Stock Books") }}
+                    </div>
+                    <div class="col-md-6">
+                        {{ form.package_type.label(class="form-label") }}
+                        {{ form.package_type(class="form-select") }}
+                    </div>
+                    <div class="col-md-6">
+                        {{ form.weight.label(class="form-label") }}
+                        {{ form.weight(class="form-control", placeholder="e.g., 2.5") }}
+                    </div>
+                    <div class="col-md-6">
+                        {{ form.cod_amount.label(class="form-label") }}
+                        {{ form.cod_amount(class="form-control", placeholder="e.g., 1500") }}
+                    </div>
+
+                    <hr class="my-4">
+                    <h5 class="mb-0">Origin</h5>
+                     <div class="col-md-6">
+                        {{ form.origin_country.label(class="form-label") }}
+                        {{ form.origin_country(class="form-select") }}
+                    </div>
+                    <div class="col-md-6">
+                        {{ form.origin_pincode.label(class="form-label") }}
+                        {{ form.origin_pincode(class="form-control", placeholder="e.g., 400072") }}
+                    </div>
+
+                    <hr class="my-4">
+                    <h5 class="mb-0">Destination</h5>
+                    <div class="col-md-6">
+                        {{ form.destination_country.label(class="form-label") }}
+                        {{ form.destination_country(class="form-select") }}
+                    </div>
+                    <div class="col-md-6">
+                        {{ form.destination_pincode.label(class="form-label") }}
+                        {{ form.destination_pincode(class="form-control", placeholder="e.g., 110001 or 90210") }}
+                    </div>
+
+                    <div class="col-12 mt-4">
+                        <div class="form-check">
+                            {{ form.is_biodegradable(class="form-check-input") }}
+                            {{ form.is_biodegradable.label(class="form-check-label") }}
+                        </div>
+                    </div>
+                    <div class="col-12 text-center mt-4">
+                        {{ form.submit(class="btn btn-lg btn-dark px-5") }}
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    {% if results %}
+    <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white py-3">
+            <h5 class="mb-0">Comparison Results</h5>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead>
+                        <tr>
+                            <th>Carrier</th>
+                            <th>Est. Delivery</th>
+                            <th>Success Rate</th>
+                            <th class="text-end">Rate</th>
+                            <th class="text-center">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for result in results %}
+                        <tr>
+                            <td><strong>{{ result.carrier }}</strong></td>
+                            <td>{{ result.eta }}</td>
+                            <td><span class="badge bg-light text-dark">{{ result.success_rate }}</span></td>
+                            <td class="text-end fw-bold">₹ {{ "%.2f"|format(result.rate) }}</td>
+                            <td class="text-center">
+                                <button class="btn btn-sm btn-success book-btn"
+                                        data-carrier="{{ result.carrier }}"
+                                        data-rate="{{ result.rate }}">
+                                    Book Service
+                                </button>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Main Booking & Payment Modal -->
+<div class="modal fade" id="bookingModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="bookingModalTitle">Confirm Booking</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <!-- Step 1: Confirmation -->
+                <div id="confirmationStep">
+                    <p>You are about to book a shipment with <strong id="carrierName"></strong>.</p>
+                    <p>Total Amount: <strong id="totalAmount"></strong></p>
+                    <div class="mb-3">
+                        <label for="destinationAddress" class="form-label">Full Destination Address</label>
+                        <textarea class="form-control" id="destinationAddress" rows="3" placeholder="Enter the complete delivery address"></textarea>
+                    </div>
+                </div>
+
+                <!-- Step 2: Payment -->
+                <div id="paymentStep" style="display: none;">
+                    <div class="payment-tabs-container mb-3">
+                        <button class="btn payment-tab active" data-target="#upi-form" style="background-color: #0d6efd;">UPI</button>
+                        <button class="btn payment-tab" data-target="#card-form" style="background-color: #6f42c1;">Card</button>
+                        <button class="btn payment-tab" data-target="#netbanking-form" style="background-color: #fd7e14;">Net Banking</button>
+                    </div>
+
+                    <div id="payment-forms-container">
+                        <!-- UPI Form -->
+                        <div id="upi-form" class="payment-form">
+                            <div class="mb-3">
+                                <label for="upiId" class="form-label">UPI ID</label>
+                                <input type="text" class="form-control" id="upiId" placeholder="yourname@bank">
+                            </div>
+                            <button class="btn btn-dark w-100 pay-now-btn">Pay Now</button>
+                        </div>
+                        <!-- Card Form -->
+                        <div id="card-form" class="payment-form" style="display: none;">
+                             <div class="mb-3">
+                                <label for="cardNumber" class="form-label">Card Number</label>
+                                <input type="text" class="form-control" id="cardNumber" placeholder="0000 0000 0000 0000">
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="cardExpiry" class="form-label">Expiry</label>
+                                    <input type="text" class="form-control" id="cardExpiry" placeholder="MM/YY">
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="cardCvv" class="form-label">CVV</label>
+                                    <input type="text" class="form-control" id="cardCvv" placeholder="123">
+                                </div>
+                            </div>
+                            <button class="btn btn-dark w-100 pay-now-btn">Pay Now</button>
+                        </div>
+                        <!-- Net Banking Form -->
+                        <div id="netbanking-form" class="payment-form" style="display: none;">
+                            <p class="text-center">You will be redirected to your bank's portal to complete the payment.</p>
+                            <button class="btn btn-dark w-100 pay-now-btn">Proceed to Bank</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer" id="modalFooter">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-dark" id="proceedToPaymentBtn">Proceed to Payment</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<!-- Success Modal -->
+<div class="modal fade" id="successModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header border-0">
+                <h5 class="modal-title">Booking Successful!</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body text-center">
+                <p>Your shipment has been booked successfully.</p>
+                <p>Your Tracking ID (AWB) is:</p>
+                <h4 class="fw-bold" id="trackingIdDisplay"></h4>
+                <a href="{{ url_for('shipments') }}" class="btn btn-dark mt-3">View My Shipments</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const bookingModalEl = document.getElementById('bookingModal');
+    const bookingModal = new bootstrap.Modal(bookingModalEl);
+    const successModal = new bootstrap.Modal(document.getElementById('successModal'));
+
+    let bookingDetails = {};
+
+    // Reset modal to first step when it's closed
+    bookingModalEl.addEventListener('hidden.bs.modal', function () {
+        document.getElementById('confirmationStep').style.display = 'block';
+        document.getElementById('paymentStep').style.display = 'none';
+        document.getElementById('modalFooter').style.display = 'flex';
+        document.getElementById('bookingModalTitle').textContent = 'Confirm Booking';
+    });
+
+    // Open booking modal
+    document.querySelectorAll('.book-btn').forEach(button => {
+        button.addEventListener('click', function () {
+            bookingDetails.carrier = this.dataset.carrier;
+            bookingDetails.rate = this.dataset.rate;
+
+            document.getElementById('carrierName').textContent = bookingDetails.carrier;
+            document.getElementById('totalAmount').textContent = `₹ ${parseFloat(bookingDetails.rate).toFixed(2)}`;
+            document.getElementById('destinationAddress').value = '';
+
+            bookingModal.show();
+        });
+    });
+
+    // Proceed from confirmation to payment
+    document.getElementById('proceedToPaymentBtn').addEventListener('click', function() {
+        const address = document.getElementById('destinationAddress').value;
+        if (address.trim() === '') {
+            alert('Please enter a destination address.');
+            return;
+        }
+        bookingDetails.destination = address;
+
+        // Switch to payment view inside the same modal
+        document.getElementById('confirmationStep').style.display = 'none';
+        document.getElementById('paymentStep').style.display = 'block';
+        document.getElementById('modalFooter').style.display = 'none'; // Hide footer
+        document.getElementById('bookingModalTitle').textContent = 'Complete Your Payment';
+    });
+
+    // Handle payment tab switching
+    document.querySelectorAll('.payment-tab').forEach(tab => {
+        tab.addEventListener('click', function() {
+            // Deactivate all tabs
+            document.querySelectorAll('.payment-tab').forEach(t => t.classList.remove('active'));
+            // Hide all forms
+            document.querySelectorAll('.payment-form').forEach(form => form.style.display = 'none');
+
+            // Activate clicked tab
+            this.classList.add('active');
+            // Show target form
+            document.querySelector(this.dataset.target).style.display = 'block';
+        });
+    });
+
+    // Handle final payment and booking
+    document.querySelectorAll('.pay-now-btn').forEach(button => {
+        button.addEventListener('click', function() {
+            bookingModal.hide();
+
+            fetch("{{ url_for('book_shipment') }}", {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    carrier: bookingDetails.carrier,
+                    destination: bookingDetails.destination,
+                    codAmount: document.getElementById('cod_amount').value || null
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    document.getElementById('trackingIdDisplay').textContent = data.awb;
+                    successModal.show();
+                } else {
+                    alert('Booking failed. Please try again.');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('An error occurred. Please try again.');
+            });
+        });
+    });
+
+    // Custom styles for buttons
+    const style = document.createElement('style');
+    style.innerHTML = `
+        .book-btn {
+            background-color: #198754 !important;
+            border-color: #198754 !important;
+        }
+        .payment-tabs-container {
+            display: flex;
+            gap: 0.5rem;
+        }
+        .payment-tab {
+            flex-grow: 1; /* Make buttons equal width */
+            border: none !important; /* Remove all borders */
+            color: white !important;
+        }
+        .payment-tab.active {
+            transform: scale(1.05);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+    `;
+    document.head.appendChild(style);
+});
+</script>
+{% endblock %}
+

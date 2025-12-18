@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <h1 class="h3 fw-bold">Track Your Shipment</h1>
+            <p class="text-muted mb-4">Enter a Tracking ID (AWB number) to see the latest status.</p>
+
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-body">
+                    <form method="POST" class="d-flex gap-2">
+                        {{ form.hidden_tag() }}
+                        <div class="flex-grow-1">
+                             {{ form.tracking_id(class="form-control", placeholder="e.g., AWB123456") }}
+                        </div>
+                        {{ form.submit(class="btn btn-dark") }}
+                    </form>
+                </div>
+            </div>
+
+            {% if shipment %}
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white py-3">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h5 class="mb-0 fs-6">Tracking Details for {{ shipment.awb }}</h5>
+                            <p class="mb-0 text-muted small">Carrier: {{ shipment.carrier }}</p>
+                        </div>
+                        <div>
+                             {% if 'Delivered' in shipment.status %}
+                                <span class="badge rounded-pill bg-success">{{ shipment.status }}</span>
+                            {% elif 'NDR' in shipment.status or 'RTO' in shipment.status %}
+                                <span class="badge rounded-pill bg-danger">{{ shipment.status }}</span>
+                            {% else %}
+                                <span class="badge rounded-pill bg-primary">{{ shipment.status }}</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body p-4">
+                    <h6 class="fw-bold mb-3">Shipment History</h6>
+                    <ul class="list-unstyled">
+                        {% if history %}
+                            {% for event in history %}
+                            <li class="mb-3 d-flex">
+                                <div class="me-3 text-center" style="width: 24px;">
+                                    <i class="bi bi-check-circle-fill text-success"></i>
+                                    {% if not loop.last %}
+                                    <div class="vr" style="height: 2rem; margin-left: 11px;"></div>
+                                    {% endif %}
+                                </div>
+                                <div>
+                                    <strong>{{ event.status }}</strong>
+                                    <p class="text-muted small mb-0">{{ event.time }}</p>
+                                </div>
+                            </li>
+                            {% endfor %}
+                        {% else %}
+                        <li class="text-muted">No history to display.</li>
+                        {% endif %}
+                    </ul>
+                </div>
+            </div>
+            {% endif %}
+
+        </div>
+    </div>
+</div>
+{% endblock %}
+

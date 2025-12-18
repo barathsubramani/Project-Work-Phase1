@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container">
+    <h1 class="h2 fw-bold">Your Shipments</h1>
+    <p class="text-muted mb-4">A unified view of all your shipments across all carriers.</p>
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-body">
+            {% if shipments %}
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead>
+                        <tr>
+                            <th>Tracking ID (AWB)</th>
+                            <th>Carrier</th>
+                            <th>Destination</th>
+                            <th>Date</th>
+                            <th class="text-center">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for shipment in shipments %}
+                        <tr>
+                            <td><strong>{{ shipment.awb }}</strong></td>
+                            <td>{{ shipment.carrier }}</td>
+                            <td>{{ shipment.destination }}</td>
+                            <td>{{ shipment.date.strftime('%Y-%m-%d') }}</td>
+                            <td class="text-center">
+                                {% if 'Delivered' in shipment.status %}
+                                    <span class="badge rounded-pill bg-success">{{ shipment.status }}</span>
+                                {% elif 'NDR' in shipment.status or 'RTO' in shipment.status %}
+                                    <span class="badge rounded-pill bg-danger">{{ shipment.status }}</span>
+                                {% elif 'Transit' in shipment.status or 'Delivery' in shipment.status %}
+                                    <span class="badge rounded-pill bg-primary">{{ shipment.status }}</span>
+                                {% else %}
+                                    <span class="badge rounded-pill bg-secondary">{{ shipment.status }}</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="text-center p-5">
+                <p class="text-muted">You have not booked any shipments yet.</p>
+                <a href="{{ url_for('get_rates') }}" class="btn btn-dark">Book Your First Shipment</a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+

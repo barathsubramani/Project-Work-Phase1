@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card p-4">
+                <h2 class="mb-4">Your Profile</h2>
+
+                <div class="row g-4">
+                    <div class="col-md-4 text-center">
+                        <img src="{{ image_file }}" alt="Profile Picture" class="img-thumbnail rounded-circle mb-3" style="width: 150px; height: 150px; object-fit: cover;">
+                    </div>
+                    <div class="col-md-8">
+                        <form method="POST" action="" enctype="multipart/form-data">
+                            {{ form.hidden_tag() }}
+                            <fieldset>
+                                <div class="mb-3">
+                                    {{ form.company_name.label(class="form-label") }}
+                                    {{ form.company_name(class="form-control") }}
+                                </div>
+                                <div class="mb-3">
+                                    {{ form.email.label(class="form-label") }}
+                                    {{ form.email(class="form-control") }}
+                                </div>
+                                <div class="mb-3">
+                                    {{ form.address.label(class="form-label") }}
+                                    {{ form.address(class="form-control") }}
+                                </div>
+                                <div class="mb-3">
+                                    {{ form.picture.label(class="form-label") }}
+                                    {{ form.picture(class="form-control") }}
+                                    {% if form.picture.errors %}
+                                        {% for error in form.picture.errors %}
+                                            <span class="text-danger">{{ error }}</span>
+                                        {% endfor %}
+                                    {% endif %}
+                                </div>
+                                <div class="d-grid">
+                                    {{ form.submit(class="btn btn-primary") }}
+                                </div>
+                            </fieldset>
+                        </form>
+                    </div>
+                </div>
+
+                <hr class="my-4">
+
+                <div>
+                    <h5>Your API Key</h5>
+                    <p class="text-muted">Use this key to access the ShipEasy API. Do not share it publicly.</p>
+                    {% if current_user.api_key %}
+                        <div class="input-group">
+                            <input type="text" class="form-control" value="{{ current_user.api_key }}" readonly id="apiKeyInput">
+                            <button class="btn btn-outline-secondary" type="button" onclick="copyApiKey()">Copy</button>
+                        </div>
+                    {% else %}
+                        <p class="text-danger">API key not generated. Please contact support.</p>
+                    {% endif %}
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function copyApiKey() {
+    const apiKeyInput = document.getElementById('apiKeyInput');
+    apiKeyInput.select();
+    apiKeyInput.setSelectionRange(0, 99999); /* For mobile devices */
+    document.execCommand('copy');
+    alert('API Key copied to clipboard!');
+}
+</script>
+{% endblock %}
+

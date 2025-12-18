@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ title }} - ShipEasy</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Embedded Custom Styles -->
+    <style>
+        html, body { height: 100%; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: #f8f9fa;
+            background-image: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20"><circle fill="%23000" fill-opacity="0.07" cx="10" cy="10" r="2"/></svg>');
+            color: #000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .login-container {
+            width: 100%;
+            max-width: 420px;
+            padding: 15px;
+            margin: auto;
+        }
+        .btn {
+            background-color: #000 !important;
+            color: #fff !important;
+            border: 2px solid #000 !important;
+            transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+        }
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <div class="card shadow-sm border-0">
+            <div class="card-body p-5">
+                <div class="text-center mb-4">
+                    <h1 class="h3 mb-3 fw-normal">Admin Portal</h1>
+                    <p class="text-muted">Login to continue to ShipEasy</p>
+                </div>
+                <form method="POST" action="{{ url_for('admin.admin_login') }}">
+                    {{ form.hidden_tag() }}
+                    <div class="form-floating mb-3">
+                        {{ form.email(class="form-control", placeholder="Email") }}
+                        {{ form.email.label }}
+                    </div>
+                    <div class="form-floating mb-3">
+                        {{ form.password(class="form-control", placeholder="Password") }}
+                        {{ form.password.label }}
+                    </div>
+                    {{ form.submit(class="w-100 btn btn-lg") }}
+                </form>
+                <div class="text-center mt-3">
+                    <small class="text-muted">
+                        <a href="{{ url_for('welcome') }}">Back to Role Selection</a>
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Error Modal -->
+    <div class="modal fade" id="errorModal" tabindex="-1" aria-labelledby="errorModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="errorModalLabel">Login Failed</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <p>The admin email or password you entered is incorrect. Please check your credentials and try again.</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-dark" data-bs-dismiss="modal">Try Again</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    {% if show_error_modal %}
+    <script>
+        var errorModal = new bootstrap.Modal(document.getElementById('errorModal'), {});
+        errorModal.show();
+    </script>
+    {% endif %}
+</body>
+</html>
+

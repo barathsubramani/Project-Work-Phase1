@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ title }} - ShipEasy</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #f8f9fa;
+            background-image: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20"><circle fill="%23000" fill-opacity="0.07" cx="10" cy="10" r="2"/></svg>');
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            font-size: 0.9rem;
+            color: #000;
+        }
+        .sidebar {
+            position: fixed;
+            top: 0;
+            bottom: 0;
+            left: 0;
+            width: 250px;
+            background-color: #fff;
+            box-shadow: inset -1px 0 0 rgba(0, 0, 0, .1);
+        }
+        .main-content {
+            margin-left: 250px;
+        }
+        .sidebar .nav-link {
+            font-weight: 500;
+            color: #333;
+        }
+        .sidebar .nav-link.active, .sidebar a:hover {
+            color: #000;
+            background-color: #f0f0f0;
+        }
+        .top-bar {
+            height: 60px;
+            background-color: #fff;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+            border-bottom: 1px solid #dee2e6;
+        }
+        .btn, .btn-black {
+            background-color: #000 !important;
+            color: #fff !important;
+            border: 2px solid #000 !important;
+            font-weight: bold;
+            transition: all 0.2s ease-in-out;
+        }
+        .btn:hover, .btn-black:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+        .btn-signout:hover {
+             background-color: #dc3545 !important;
+             border-color: #dc3545 !important;
+        }
+    </style>
+</head>
+<body>
+    <div class="sidebar d-flex flex-column flex-shrink-0 p-3">
+        <a href="{{ url_for('admin.admin_dashboard') }}" class="d-flex align-items-center mb-3 mb-md-0 me-md-auto text-dark text-decoration-none">
+            <span class="fs-5 fw-bold">ShipEasy Admin</span>
+        </a>
+        <hr>
+        <ul class="nav nav-pills flex-column mb-auto">
+            <li class="nav-item">
+                <a href="{{ url_for('admin.admin_dashboard') }}" class="nav-link {% if request.endpoint == 'admin.admin_dashboard' %}active{% endif %}" aria-current="page">
+                    Dashboard
+                </a>
+            </li>
+            <li>
+                <a href="{{ url_for('admin.admin_cod') }}" class="nav-link {% if request.endpoint == 'admin.admin_cod' %}active{% endif %}">
+                    COD Management
+                </a>
+            </li>
+        </ul>
+        <hr>
+        <div>
+            Logged in as: <strong>{{ current_user.company_name }}</strong>
+        </div>
+    </div>
+
+    <div class="main-content">
+        <div class="top-bar d-flex justify-content-end align-items-center px-4">
+            <a href="{{ url_for('logout') }}" class="btn btn-sm btn-signout">Sign out</a>
+        </div>
+        <div class="p-4">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert alert-success alert-dismissible fade show" role="alert">
+                            {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+            {% block content %}{% endblock %}
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
+

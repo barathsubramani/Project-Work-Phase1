@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container">
+    <h1 class="h2 fw-bold">COD Reconciliation</h1>
+    <p class="text-muted mb-4">Track the status of your Cash on Delivery collections and remittances.</p>
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-body">
+            {% if cod_shipments %}
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead>
+                        <tr>
+                            <th>Tracking ID (AWB)</th>
+                            <th>Carrier</th>
+                            <th>Date</th>
+                            <th class="text-end">COD Amount</th>
+                            <th class="text-center">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for shipment in cod_shipments %}
+                        <tr>
+                            <td><strong>{{ shipment.awb }}</strong></td>
+                            <td>{{ shipment.carrier }}</td>
+                            <td>{{ shipment.date.strftime('%Y-%m-%d') }}</td>
+                            <td class="text-end">₹ {{ "%.2f"|format(shipment.cod_amount) }}</td>
+                            <td class="text-center">
+                                {% if shipment.cod_status == 'Remitted' %}
+                                    <span class="badge rounded-pill bg-success">{{ shipment.cod_status }}</span>
+                                {% elif shipment.cod_status == 'Collected' %}
+                                    <span class="badge rounded-pill bg-primary">{{ shipment.cod_status }}</span>
+                                {% else %}
+                                    <span class="badge rounded-pill bg-secondary">{{ shipment.cod_status }}</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="text-center p-5">
+                <p class="text-muted">You do not have any Cash on Delivery shipments yet.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+

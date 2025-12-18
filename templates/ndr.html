@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container">
+    <h1 class="h2 fw-bold">NDR Management</h1>
+    <p class="text-muted mb-4">Manage shipments with non-delivery reports (NDR).</p>
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white py-3">
+            <h5 class="mb-0">Shipments Pending Action</h5>
+        </div>
+        <div class="card-body">
+            {% if ndr_shipments %}
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead>
+                        <tr>
+                            <th>Tracking ID (AWB)</th>
+                            <th>Carrier</th>
+                            <th>Reason for Non-Delivery</th>
+                            <th>Date</th>
+                            <th class="text-center">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for shipment in ndr_shipments %}
+                        <tr>
+                            <td><strong>{{ shipment.awb }}</strong></td>
+                            <td>{{ shipment.carrier }}</td>
+                            <td><span class="text-danger">{{ shipment.ndr_reason or 'No reason provided' }}</span></td>
+                            <td>{{ shipment.date.strftime('%Y-%m-%d') }}</td>
+                            <td class="text-center">
+                                {% if 'NDR' in shipment.status %}
+                                <form action="{{ url_for('reattempt_delivery', shipment_id=shipment.id) }}" method="POST" class="d-inline">
+                                    <button type="submit" class="btn btn-sm btn-success">Re-attempt Delivery</button>
+                                </form>
+                                <form action="{{ url_for('return_to_origin', shipment_id=shipment.id) }}" method="POST" class="d-inline">
+                                    <button type="submit" class="btn btn-sm btn-warning">Return to Origin</button>
+                                </form>
+                                {% else %}
+                                <span class="badge bg-info">Return In Progress</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="text-center p-5">
+                <p class="text-muted">You have no shipments pending action.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
