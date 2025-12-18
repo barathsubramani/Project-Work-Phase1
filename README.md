@@ -1,14 +1,14 @@
 # Logistics as a Service (LaaS)  
 ## A Web-Based Aggregator for SME Shipping
 
----
+
 
 ## Project Overview
 
 **Logistics as a Service (LaaS)** is a web-based shipping aggregation platform designed to simplify logistics operations for **small and medium-sized enterprises (SMEs)**.  
 The platform acts as a bridge between small businesses and large courier networks by offering a **centralized dashboard** to compare real-time shipping rates, transit times, and service levels across multiple carriers.
 
----
+
 
 ## Target Audience
 
@@ -16,7 +16,7 @@ The platform acts as a bridge between small businesses and large courier network
 - E-commerce startups  
 - Independent online retailers  
 
----
+
 
 ## Project Scope
 
@@ -32,7 +32,7 @@ A centralized tracking dashboard that provides real-time shipment visibility, re
 ### Smart Cost Savings
 Analyzes historical shipment data to help businesses optimize logistics costs and improve shipping efficiency.
 
----
+
 
 ## Tech Stack
 
@@ -48,7 +48,7 @@ Analyzes historical shipment data to help businesses optimize logistics costs an
 - **Frontend:** HTML5, CSS3, Bootstrap  
 - **Database:** MySQL / SQL-based relational database  
 
----
+
 
 ## Methodology & Implementation
 
@@ -77,7 +77,7 @@ Analyzes historical shipment data to help businesses optimize logistics costs an
 8. **Deployment & Scaling**  
    Deploy the application on a cloud server and monitor system performance.
 
----
+
 
 ## Core Implementation Logic
 
@@ -93,7 +93,7 @@ Analyzes historical shipment data to help businesses optimize logistics costs an
 - **Automated Documentation:**  
   PDF generation module for ready-to-print shipping labels and documentation.
 
----
+
 
 ## Performance Metrics
 
@@ -106,7 +106,7 @@ Analyzes historical shipment data to help businesses optimize logistics costs an
 - Automated fulfillment workflows  
 - Real-time shipment visibility  
 
----
+
 
 ## Project Output & UI Description
 
@@ -128,7 +128,7 @@ Analyzes historical shipment data to help businesses optimize logistics costs an
 - **Admin Dashboard:**  
   Admins can manage all shipments, update statuses (e.g., *Delivered*, *NDR*), and oversee platform operations.
 
----
+
 
 ## Test Cases
 
@@ -139,7 +139,7 @@ Analyzes historical shipment data to help businesses optimize logistics costs an
 | TC3 | Shipment Booking | Carrier selection and booking | Unique AWB generated and stored in DB |
 | TC4 | Admin Status Update | Status change (e.g., Delivered) | Updated status visible on user dashboard |
 
----
+
 
 ## Future Work
 
@@ -152,7 +152,7 @@ Analyzes historical shipment data to help businesses optimize logistics costs an
 - **International Expansion:**  
   Automated international customs clearance and tax calculation support.
 
----
+
 
 ## Conclusion
 
